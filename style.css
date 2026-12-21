@@ -80,7 +80,8 @@ section {
   min-height: 100vh;
   min-height: 100svh;
   padding: 24px;
-  scroll-margin-top: 70px; /* keeps content clear of the fixed header */
+  scroll-margin-top: 70px;
+  /* keeps content clear of the fixed header */
 }
 
 
@@ -97,7 +98,8 @@ header {
 
 .site-nav {
   display: flex;
-  flex-wrap: wrap; /* last-resort fallback on very narrow screens */
+  flex-wrap: wrap;
+  /* last-resort fallback on very narrow screens */
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
@@ -148,14 +150,44 @@ header {
   padding: 0;
 }
 
+
+.draws-logo {
+  position: absolute;
+  top: 25px;
+  left: 140px;
+  width: 150px;
+  z-index: 1;
+  pointer-events: none;
+
+}
+
+.draws-logo path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 101;
+  animation: write 3s linear 0.3s forwards;
+}
+
+@keyframes write {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 canvas {
   display: block;
   width: 100%;
   height: 100vh;
   height: 100svh;
-  background: #fff; /* inverted in dark mode (see below), which gives a near-black page */
+  background: #fff;
+  /* inverted in dark mode (see below), which gives a near-black page */
   cursor: url("images/cursorPen.png") 10 52, crosshair;
-  touch-action: none; /* lets touch / pen draw instead of scroll */
+  touch-action: none;
+  /* lets touch / pen draw instead of scroll */
 }
 
 /* On touch screens the board starts in "scroll" mode so it never traps the page.
@@ -175,7 +207,8 @@ canvas[data-mode="scroll"] {
   z-index: 10;
   max-width: min(28rem, 40vw);
   transform: translateY(-50%);
-  pointer-events: none; /* the canvas still receives mouse / touch events */
+  pointer-events: none;
+  /* the canvas still receives mouse / touch events */
 }
 
 .hint-touch {
@@ -183,12 +216,14 @@ canvas[data-mode="scroll"] {
 }
 
 .draw-toggle {
-  display: none; /* touch screens only, see media query below */
+  display: none;
+  /* touch screens only, see media query below */
   position: absolute;
   right: 16px;
   bottom: 16px;
   z-index: 11;
-  min-height: 44px; /* comfortable touch target */
+  min-height: 44px;
+  /* comfortable touch target */
   padding: 10px 18px;
   border: 1px solid currentColor;
   background: var(--bg);
@@ -207,20 +242,30 @@ canvas[data-mode="scroll"] {
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .draw-toggle { display: block; }
-  .hint-pointer { display: none; }
-  .hint-touch { display: inline; }
+  .draw-toggle {
+    display: block;
+  }
+
+  .hint-pointer {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
 }
 
 
 /* 5. About
    ========================================================================== */
 .about {
-  position: relative; /* the gallery arrow is positioned against this */
-  overflow-x: clip;   /* hides the slide-in animation without creating a scroll box */
+  position: relative;
+  /* the gallery arrow is positioned against this */
+  overflow-x: clip;
+  /* hides the slide-in animation without creating a scroll box */
 }
 
-.about > * {
+.about>* {
   flex: 1 1 300px;
 }
 
@@ -229,7 +274,8 @@ canvas[data-mode="scroll"] {
   max-width: 60ch;
   font-size: clamp(1.6rem, 5.5vw + 0.5rem, 4rem);
   font-weight: 500;
-  opacity: 0; /* revealed by script.js */
+  opacity: 0;
+  /* revealed by script.js */
 }
 
 .tagline.is-visible {
@@ -245,7 +291,8 @@ canvas[data-mode="scroll"] {
 }
 
 .about-figure {
-  position: relative; /* anchors the caption */
+  position: relative;
+  /* anchors the caption */
   flex: 0 0 auto;
   align-self: center;
   width: min(300px, 100%);
@@ -261,7 +308,8 @@ canvas[data-mode="scroll"] {
   font-size: 12px;
   white-space: nowrap;
   writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg); /* reads bottom-to-top */
+  transform: translateX(-50%) rotate(180deg);
+  /* reads bottom-to-top */
 }
 
 .blurb {
@@ -269,7 +317,8 @@ canvas[data-mode="scroll"] {
   min-width: 0;
   max-width: 40ch;
   align-self: flex-start;
-  margin-top: -8rem; /* pulls the text up beside the image; adjust to taste */
+  margin-top: -8rem;
+  /* pulls the text up beside the image; adjust to taste */
   font-size: 1rem;
   font-weight: 400;
 }
@@ -343,7 +392,9 @@ footer a:hover {
   }
 
   @media (hover: hover) {
-    .gallery-arrow:hover { transform: translateX(8px); }
+    .gallery-arrow:hover {
+      transform: translateX(8px);
+    }
   }
 }
 
@@ -382,8 +433,9 @@ footer a:hover {
     padding-bottom: 48px;
   }
 
-  .about > * {
-    flex: 0 1 auto; /* no stretching on small screens */
+  .about>* {
+    flex: 0 1 auto;
+    /* no stretching on small screens */
   }
 
   .tagline {
@@ -431,5 +483,7 @@ footer a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }
