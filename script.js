@@ -15,6 +15,9 @@ function initDrawingBoard() {
   let size = { w: 0, h: 0, ratio: 1 };
   const touches = new Map(); // active fingers: id -> {x, y}
   let lastMid = null;        // centre point of two fingers
+  const backup = document.createElement("canvas"); // the drawing as it was before this touch
+  let pending = { x: 0, y: 0 };                    // scroll waiting for the next frame
+  let frame = 0;
 
   // The script handles touch itself, so the browser must not scroll or zoom on the canvas
   canvas.style.touchAction = "none";
@@ -62,6 +65,27 @@ function initDrawingBoard() {
     ctx.stroke();
   }
 
+  // Scroll once per frame, instead of once per finger movement (smoother)
+  function scrollSoon(dx, dy) {
+    pending.x += dx;
+    pending.y += dy;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      window.scrollBy({ left: pending.x, top: pending.y, behavior: "instant" });
+      pending = { x: 0, y: 0 };
+      frame = 0;
+    });
+  }
+
+  // A second finger means "scroll", so remove any mark the first finger just made
+  function undoStroke() {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(backup, 0, 0);
+    ctx.restore();
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId); // keep receiving moves if the pointer leaves the canvas
@@ -69,10 +93,17 @@ function initDrawingBoard() {
     if (e.pointerType === "touch") {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (touches.size >= 2) {   // second finger: stop drawing, start scrolling
+        if (drawing) undoStroke();
         drawing = false;
         lastMid = middle();
         return;
       }
+    }
+
+    if (e.pointerType === "touch") {
+      backup.width = canvas.width;
+      backup.height = canvas.height;
+      backup.getContext("2d").drawImage(canvas, 0, 0);
     }
 
     drawing = true;
@@ -85,7 +116,7 @@ function initDrawingBoard() {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (touches.size >= 2) {   // two fingers: scroll the page
         const mid = middle();
-        window.scrollBy({ left: lastMid.x - mid.x, top: lastMid.y - mid.y, behavior: "instant" });
+        scrollSoon(lastMid.x - mid.x, lastMid.y - mid.y);
         lastMid = mid;
         return;
       }
