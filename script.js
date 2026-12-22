@@ -4,33 +4,18 @@
 
 
 /* ---------- 1. Drawing board ----------
-   Mouse and pen draw. On touch screens one finger draws, two fingers scroll the page. */
+   Mouse, finger and pen all draw. Black pen only, no controls. */
 function initDrawingBoard() {
   const canvas = document.querySelector("#home canvas");
   const ctx = canvas.getContext("2d");
 
-
   let drawing = false;
   let last = null;
   let size = { w: 0, h: 0, ratio: 1 };
-  const touches = new Map(); // active fingers: id -> {x, y}
-  let lastMid = null;        // centre point of two fingers
-  const backup = document.createElement("canvas"); // the drawing as it was before this touch
-  let pending = { x: 0, y: 0 };                    // scroll waiting for the next frame
-  let frame = 0;
-
-  // The script handles touch itself, so the browser must not scroll or zoom on the canvas
-  canvas.style.touchAction = "none";
-
 
   function point(event) {
     const rect = canvas.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-  }
-
-  function middle() {
-    const [a, b] = [...touches.values()];
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   }
 
   // Match the canvas to its CSS size (and stay sharp on retina screens).
@@ -50,6 +35,7 @@ function initDrawingBoard() {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.drawImage(saved, 0, 0, saved.width / size.ratio, saved.height / size.ratio);
 
+    // Pen settings are reset whenever the canvas size changes
     ctx.strokeStyle = "#000";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
@@ -65,77 +51,29 @@ function initDrawingBoard() {
     ctx.stroke();
   }
 
-  // Scroll once per frame, instead of once per finger movement (smoother)
-  function scrollSoon(dx, dy) {
-    pending.x += dx;
-    pending.y += dy;
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      window.scrollBy({ left: pending.x, top: pending.y, behavior: "instant" });
-      pending = { x: 0, y: 0 };
-      frame = 0;
-    });
+  function stop() {
+    drawing = false;
   }
 
-  // A second finger means "scroll", so remove any mark the first finger just made
-  function undoStroke() {
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(backup, 0, 0);
-    ctx.restore();
-  }
-
+  // Pointer events cover mouse, touch and pen with the same code
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId); // keep receiving moves if the pointer leaves the canvas
-
-    if (e.pointerType === "touch") {
-      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (touches.size >= 2) {   // second finger: stop drawing, start scrolling
-        if (drawing) undoStroke();
-        drawing = false;
-        lastMid = middle();
-        return;
-      }
-    }
-
-    if (e.pointerType === "touch") {
-      backup.width = canvas.width;
-      backup.height = canvas.height;
-      backup.getContext("2d").drawImage(canvas, 0, 0);
-    }
 
     drawing = true;
     last = point(e);
+    canvas.setPointerCapture(e.pointerId); // keep drawing if the pointer leaves the canvas
     line(last, { x: last.x + 0.01, y: last.y }); // a dot for a simple click
   });
 
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" && touches.has(e.pointerId)) {
-      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (touches.size >= 2) {   // two fingers: scroll the page
-        const mid = middle();
-        scrollSoon(lastMid.x - mid.x, lastMid.y - mid.y);
-        lastMid = mid;
-        return;
-      }
-    }
-
     if (!drawing) return;
     const next = point(e);
     line(last, next);
     last = next;
   });
 
-  function end(e) {
-    touches.delete(e.pointerId);
-    drawing = false; // a finger left after scrolling doesn't start drawing; lift and touch again
-    lastMid = null;
-  }
-
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
 
   window.addEventListener("resize", resize);
   resize();

@@ -460,3 +460,40 @@ footer a:hover {
     scroll-behavior: auto;
   }
 }
+
+.scroll-down {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 5;
+  display: none;
+  /* hidden on desktop */
+  width: 44px;
+  /* comfortable to tap */
+  height: 44px;
+  place-items: center;
+  transform: translateX(-50%);
+  color: var(--text);
+}
+
+.scroll-down svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-down:hover,
+.scroll-down:focus-visible {
+  color: var(--accent);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .scroll-down {
+    display: grid;
+    /* shown on touch screens only */
+  }
+}
