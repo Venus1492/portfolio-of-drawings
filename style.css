@@ -498,14 +498,66 @@ footer a:hover {
   }
 }
 
-.overlay {
-  z-index: 2;
-  /* sit above the canvas */
-  pointer-events: none;
-  /* let you draw through the overlay */
+.tagline {
+  animation: none !important;
+  /* stops the whole line animating at once */
 }
 
-.scroll-down {
-  pointer-events: auto;
-  /* but keep the arrow clickable */
+.tagline .part {
+  display: inline-block;
+  /* transforms don't work on inline elements */
+}
+
+.tagline.is-visible .part {
+  animation: part-in 0.5s ease-out both;
+}
+
+.tagline.is-visible .part:nth-child(2) {
+  animation-delay: 0.7s;
+}
+
+.tagline.is-visible .part:nth-child(3) {
+  animation-delay: 1s;
+}
+
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 1100px) {
+  .gallery-arrow {
+    position: absolute;
+    top: auto;
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .about {
+    padding-bottom: 96px;
+    /* reserves space so it can't cover the text */
+  }
+}
+
+.gallery-arrow path {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 101;
+  /* hidden to start */
+}
+
+.gallery-arrow.draw path {
+  animation: write 0.8s ease-in-out forwards;
+  /* reuses your logo keyframes */
+}
+
+.gallery-arrow.draw path:nth-child(2) {
+  animation-duration: 0.4s;
+  animation-delay: 0.8s;
 }

@@ -37,7 +37,7 @@ function initDrawingBoard() {
 
     // Pen settings are reset whenever the canvas size changes
     ctx.strokeStyle = "#000";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -123,3 +123,14 @@ initDrawingBoard();
 initAboutAnimation();
 initNavSpy();
 
+{
+  const arrow = document.querySelector(".gallery-arrow");
+  let timer;
+
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(timer);
+    if (entry.isIntersecting) {
+      timer = setTimeout(() => arrow.classList.add("draw"), 1000);
+    }
+  }, { threshold: 0.4 }).observe(document.querySelector("footer"));
+}
