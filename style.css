@@ -8,6 +8,7 @@
 
 /* 1. Tokens
    ========================================================================== */
+
 :root {
   --bg: #ffffff;
   --text: #3B3E40;
@@ -560,4 +561,31 @@ footer a:hover {
 .gallery-arrow.draw path:nth-child(2) {
   animation-duration: 0.4s;
   animation-delay: 0.8s;
+}
+
+
+
+.scroll-down svg {
+  height: 40px;
+  /* longer, to match the gallery arrow */
+}
+
+.scroll-down path {
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 101;
+  /* hidden to start */
+  animation: write 0.8s ease-in-out 4s forwards;
+}
+
+.scroll-down path:nth-child(2) {
+  animation-duration: 0.4s;
+  animation-delay: 4.8s;
+  /* starts when the line finishes */
+}
+
+@media (max-width: 800px) {
+  .draws-logo {
+    left: 100px;
+    /* desktop is 160px */
+  }
 }

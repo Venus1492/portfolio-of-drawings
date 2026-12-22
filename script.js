@@ -130,7 +130,7 @@ initNavSpy();
   new IntersectionObserver(([entry]) => {
     clearTimeout(timer);
     if (entry.isIntersecting) {
-      timer = setTimeout(() => arrow.classList.add("draw"), 1000);
+      timer = setTimeout(() => arrow.classList.add("draw"), 500);
     }
   }, { threshold: 0.4 }).observe(document.querySelector("footer"));
 }
@@ -162,3 +162,4 @@ initNavSpy();
     requestAnimationFrame(step);
   });
 }
+
