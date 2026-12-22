@@ -134,3 +134,31 @@ initNavSpy();
     }
   }, { threshold: 0.4 }).observe(document.querySelector("footer"));
 }
+
+{
+  const link = document.querySelector(".scroll-down");
+  const about = document.querySelector("#about");
+  const duration = 1400; // milliseconds: higher = slower
+
+  link.addEventListener("click", (e) => {
+    // leave the normal jump for people who prefer less motion
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+
+    const start = scrollY;
+    const margin = parseFloat(getComputedStyle(about).scrollMarginTop);
+    const distance = about.getBoundingClientRect().top - margin;
+    let startTime;
+
+    function step(now) {
+      startTime ??= now;
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 4); // fast, then slows to a stop
+
+      scrollTo({ top: start + distance * eased, behavior: "instant" });
+      if (t < 1) requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+  });
+}
