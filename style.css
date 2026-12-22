@@ -153,8 +153,8 @@ header {
 
 .draws-logo {
   position: absolute;
-  top: 25px;
-  left: 140px;
+  top: 45px;
+  left: 160px;
   width: 150px;
   z-index: 1;
   pointer-events: none;

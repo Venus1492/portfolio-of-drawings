@@ -1,10 +1,9 @@
 
 /* Gallery page: infinite draggable grid + full-screen viewer.
-   Three phases, advanced by clicking:
-     1. floating gallery
-     2. click an image -> full width, scrollable, no text
-     3. click again    -> whole image with the text beside it
-     4. click again    -> back to the floating gallery
+   1. floating gallery
+   2. click an image -> whole image with its text
+   3. back arrow or Escape -> floating gallery
+   The magnifier button turns on a lens; any click turns it off.
    (The theme toggle lives in theme.js.) */
 
 gsap.registerPlugin(Observer);
@@ -52,7 +51,6 @@ const IMG_RATIO_DESKTOP = 0.6; // thumbnail size as a share of its grid cell
 const IMG_RATIO_MOBILE = 0.75; // bigger on phones, where the cells are small
 
 const DRAG_SLOP = 6;  // px a pointer may move and still count as a click / tap
-const MOBILE_ZOOM = 1.5; // phones: how far past "fills the screen" the picture is scaled (1 = just fills it)
 
 
 /* ==========================================================================
@@ -224,77 +222,125 @@ grid.addEventListener("pointerup", (e) => {
    4. Full-screen viewer
    ========================================================================== */
 const lightbox = document.getElementById("lightbox");
-const stage = document.getElementById("lightboxStage");
 const lightboxImg = document.getElementById("lightboxImg");
 const lightboxTitle = document.getElementById("lightboxTitle");
 const lightboxText = document.getElementById("lightboxText");
 
-let openToken = 0; // stops a slow image from replacing a newer one
-let openedAt = 0;  // when the viewer last opened (used to ignore the tap that opened it)
+const ZOOM = 2.5; // how much the magnifier enlarges the picture
 
-// On phones the picture is scaled up beyond the screen so you can pan around it with a finger.
-// The size is passed to the CSS through --picture-w (on desktop it is removed: full width).
-function sizePicture(w = lightboxImg.naturalWidth, h = lightboxImg.naturalHeight) {
-  if (innerWidth >= MOBILE_BREAKPOINT || !w || !h) {
-    lightbox.style.removeProperty("--picture-w");
-    return;
-  }
-  const cover = Math.max(innerWidth / w, innerHeight / h); // smallest scale that fills the screen
-  lightboxImg.style.aspectRatio = `${w} / ${h}`;           // so its height is known straight away
-  lightbox.style.setProperty("--picture-w", Math.round(w * cover * MOBILE_ZOOM) + "px");
+let openToken = 0;      // stops a slow image from replacing a newer one
+let openedAt = 0;       // used to ignore the tap that opened the viewer
+let zooming = false;
+let lastFocus = null;
+
+// The two corner buttons and the magnifying lens are created here
+function makeButton(className, label, icon) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "lb-btn " + className;
+  button.setAttribute("aria-label", label);
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+  lightbox.appendChild(button);
+  return button;
 }
 
-// Start in the middle of the picture instead of the top-left corner
-function centerPicture() {
-  stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-  stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
+const backBtn = makeButton("lb-back", "Back to gallery", '<path d="M20 12H4M10 6l-6 6 6 6"/>');
+const zoomBtn = makeButton("lb-zoom", "Magnifier", '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/>');
+zoomBtn.setAttribute("aria-pressed", "false");
+
+const lens = document.createElement("div");
+lens.className = "lb-lens";
+lens.setAttribute("aria-hidden", "true");
+lightbox.appendChild(lens);
+
+lightbox.setAttribute("role", "dialog");
+lightbox.setAttribute("aria-modal", "true");
+lightbox.setAttribute("aria-labelledby", "lightboxTitle");
+
+function setZoom(on) {
+  zooming = on;
+  lightbox.classList.toggle("zooming", on);
+  zoomBtn.setAttribute("aria-pressed", String(on));
+  if (!on) lens.classList.remove("show");
 }
+
+// Shows the part of the picture under the pointer, enlarged
+function moveLens(e) {
+  if (!zooming || !lightboxImg.naturalWidth) return;
+
+  // Where the picture is actually drawn inside the <img> box (object-fit: contain)
+  const box = lightboxImg.getBoundingClientRect();
+  const scale = Math.min(box.width / lightboxImg.naturalWidth, box.height / lightboxImg.naturalHeight);
+  const w = lightboxImg.naturalWidth * scale;
+  const h = lightboxImg.naturalHeight * scale;
+  const x = e.clientX - (box.left + (box.width - w) / 2);
+  const y = e.clientY - (box.top + (box.height - h) / 2);
+
+  const inside = x >= 0 && y >= 0 && x <= w && y <= h;
+  lens.classList.toggle("show", inside);
+  if (!inside) return;
+
+  const size = lens.offsetWidth;
+  const lift = e.pointerType === "touch" ? size * 0.75 : 0; // keep it visible above a finger
+  lens.style.left = e.clientX - size / 2 + "px";
+  lens.style.top = e.clientY - size / 2 - lift + "px";
+  lens.style.backgroundImage = `url("${lightboxImg.src}")`;
+  lens.style.backgroundSize = `${w * ZOOM}px ${h * ZOOM}px`;
+  const edge = lens.clientLeft; // border width
+  lens.style.backgroundPosition = `${size / 2 - edge - x * ZOOM}px ${size / 2 - edge - y * ZOOM}px`;
+}
+
+lightbox.addEventListener("pointermove", moveLens);
+lightbox.addEventListener("pointerdown", moveLens);
 
 function openLightbox(index) {
   const item = IMAGES[index];
   const token = ++openToken;
   openedAt = performance.now();
+  lastFocus = document.activeElement;
 
   lightboxTitle.textContent = item.title;
   lightboxText.textContent = item.text;
-  stage.scrollTop = 0;
-  lightbox.classList.remove("fit"); // always start at full width, no text
+  lightboxImg.alt = `${item.title}. ${item.text}`;
   lightboxImg.classList.remove("ready");
+  setZoom(false);
 
-  // Wait for the full image, then fade it in (a square thumb would make the layout jump)
+  // Wait for the full image, then fade it in
   const big = new Image();
   big.onload = () => {
     if (token !== openToken) return;
     lightboxImg.src = item.full;
-    sizePicture(big.naturalWidth, big.naturalHeight);
     lightboxImg.classList.add("ready");
-    if (innerWidth < MOBILE_BREAKPOINT) centerPicture();
   };
   big.src = item.full;
 
-  lightbox.classList.add("open");
+  lightbox.classList.add("open", "fit"); // whole picture straight away
   lightbox.setAttribute("aria-hidden", "false");
+  backBtn.focus({ preventScroll: true });
 }
 
 function closeLightbox() {
   openToken++;
+  setZoom(false);
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+  backBtn.blur();
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
 }
 
-// Click: full width -> whole image with text -> back to the gallery
 lightbox.addEventListener("click", (e) => {
-  if (performance.now() - openedAt < 500) return; // on touch, the tap that opened the viewer also "clicks" it
-  if (e.target.closest(".lb-side")) return; // lets you select the text without moving on
-  if (!lightbox.classList.contains("fit")) {
-    lightbox.classList.add("fit");
-  } else {
-    closeLightbox();
+  if (performance.now() - openedAt < 500) return; // the tap that opened the viewer also "clicks" it
+  if (e.target.closest(".lb-back")) return closeLightbox();
+  if (zooming) return setZoom(false); // any click puts the normal cursor back
+  if (e.target.closest(".lb-zoom")) {
+    setZoom(true);
   }
 });
 
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeLightbox();
+  if (e.key !== "Escape" || !lightbox.classList.contains("open")) return;
+  if (zooming) setZoom(false);
+  else closeLightbox();
 });
 
 
@@ -308,7 +354,6 @@ let resizeTimer;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (lightbox.classList.contains("open")) sizePicture(); // e.g. the phone is rotated
     // Ignore small height changes: phone browsers show / hide their address bar while scrolling
     if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 150) return;
     lastW = innerWidth;
