@@ -497,3 +497,15 @@ footer a:hover {
     /* shown on touch screens only */
   }
 }
+
+.overlay {
+  z-index: 2;
+  /* sit above the canvas */
+  pointer-events: none;
+  /* let you draw through the overlay */
+}
+
+.scroll-down {
+  pointer-events: auto;
+  /* but keep the arrow clickable */
+}
