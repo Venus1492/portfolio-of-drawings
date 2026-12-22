@@ -85,7 +85,7 @@ function initDrawingBoard() {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (touches.size >= 2) {   // two fingers: scroll the page
         const mid = middle();
-        window.scrollBy(lastMid.x - mid.x, lastMid.y - mid.y);
+        window.scrollBy({ left: lastMid.x - mid.x, top: lastMid.y - mid.y, behavior: "instant" });
         lastMid = mid;
         return;
       }

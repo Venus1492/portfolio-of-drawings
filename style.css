@@ -190,8 +190,7 @@ canvas {
   /* lets touch / pen draw instead of scroll */
 }
 
-/* On touch screens the board starts in "scroll" mode so it never traps the page.
-   The Draw button (and the nav) switch modes. See script.js. */
+
 canvas[data-mode="scroll"] {
   touch-action: pan-y pinch-zoom;
 }
@@ -215,36 +214,10 @@ canvas[data-mode="scroll"] {
   display: none;
 }
 
-.draw-toggle {
-  display: none;
-  /* touch screens only, see media query below */
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 11;
-  min-height: 44px;
-  /* comfortable touch target */
-  padding: 10px 18px;
-  border: 1px solid currentColor;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8rem;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
 
-/* Hidden once the board is mostly off screen, so it never covers the nav */
-.draw-toggle.is-offscreen {
-  visibility: hidden;
-  pointer-events: none;
-}
 
 @media (hover: none) and (pointer: coarse) {
-  .draw-toggle {
-    display: block;
-  }
+
 
   .hint-pointer {
     display: none;
