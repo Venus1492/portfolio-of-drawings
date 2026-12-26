@@ -126,6 +126,10 @@ header {
   color: var(--text);
 }
 
+.site-name {
+  font-size: 1.2em
+}
+
 /* The link for the section you are on is struck through */
 .site-nav li a[aria-current] {
   text-decoration: line-through;
@@ -383,8 +387,12 @@ footer a:hover {
     gap: 14px;
   }
 
-  .site-nav .site-name {
+  .site-nav {
     font-size: 0.85em;
+  }
+
+  .site-name {
+    font-size: 0.85em
   }
 
   #home .overlay {
@@ -588,4 +596,27 @@ footer a:hover {
     left: 100px;
     /* desktop is 160px */
   }
+}
+
+.signature {
+  position: absolute;
+  right: 44px;
+  bottom: 84px;
+  width: 100px;
+  overflow: visible;
+  /* stops the line's edges being clipped */
+  pointer-events: none;
+  /* you can still draw underneath */
+}
+
+.signature path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 200;
+  stroke-dashoffset: 101;
+  animation: write 1s linear 3.3s forwards;
+  /* starts after the logo */
 }

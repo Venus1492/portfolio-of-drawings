@@ -26,13 +26,13 @@ const img = (thumb, full, title, text) => ({
 });
 
 const IMAGES = [
-  img("brutalUK.jpg", "brutalUK.jpg", "Brutal UK", "M6 Service Station, UK. Ink on paper 2026."),
+  img("brutalUK.jpg", "brutalUK.jpg", "Brutal UK", "M6 Service Station, UK."),
   img("busBuilding.jpg", "busBuilding.jpg", "Bus building", "A building as seen from the bus. Barcelona . 2025."),
-  img("carmel1.jpg", "carmel.jpg", "El Carmel", "Montage of a neighbourhood . Barcelona . 2025"),
-  img("carmel2.jpg", "carmel.jpg", "El Carmel", "Montage of a neighbourhood . Barcelona . 2025"),
-  img("port.jpg", "port.jpg", "El Port", "Map of a port . Barcelona . 2025"),
-  img("tibidabo.jpg", "tibidabo.jpg", "Tibidabo", "A view of Tibidabo . Barcelona . 2025"),
-  img("okupa.jpg", "okupa.jpg", "La casa Fantasma", "Portrait of an occupied building . Barcelona . 2026"),
+  img("carmel1.jpg", "carmel.jpg", "El Barri", "El Carmel, Barcelona . 2025"),
+  img("carmel2.jpg", "carmel.jpg", "El Barri", "El Carmel, Barcelona . 2025"),
+  img("port.jpg", "port.jpg", "El Port", "El Puerto de Barcelona . 2025"),
+  img("tibidabo.jpg", "tibidabo.jpg", "Tibidabo", "A view of Tibidabo from the neighborhood . Barcelona . 2025"),
+  img("okupa.jpg", "okupa.jpg", "Els Blokes Fantasma", " Barcelona . 2026"),
 ];
 
 
@@ -234,17 +234,22 @@ let zooming = false;
 let lastFocus = null;
 
 // The two corner buttons and the magnifying lens are created here
-function makeButton(className, label, icon) {
+function makeButton(className, label, icon, viewBox = "0 0 24 24") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "lb-btn " + className;
   button.setAttribute("aria-label", label);
-  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+  button.innerHTML = `<svg viewBox="${viewBox}" aria-hidden="true">${icon}</svg>`;
   lightbox.appendChild(button);
   return button;
 }
 
-const backBtn = makeButton("lb-back", "Back to gallery", '<path d="M20 12H4M10 6l-6 6 6 6"/>');
+const backBtn = makeButton(
+  "lb-back",
+  "Back to gallery",
+  '<path pathLength="100" d="M44 12.5c-10-1.5-26 .5-40-.5"/><path pathLength="100" d="M11 6c-2 2.5-4.5 4.5-7 6 2.5 1.5 5 3.5 6.5 6"/>',
+  "0 0 48 24"
+);
 const zoomBtn = makeButton("lb-zoom", "Magnifier", '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/>');
 zoomBtn.setAttribute("aria-pressed", "false");
 
@@ -256,6 +261,7 @@ lightbox.appendChild(lens);
 lightbox.setAttribute("role", "dialog");
 lightbox.setAttribute("aria-modal", "true");
 lightbox.setAttribute("aria-labelledby", "lightboxTitle");
+lightbox.tabIndex = -1;
 
 function setZoom(on) {
   zooming = on;
@@ -316,7 +322,7 @@ function openLightbox(index) {
 
   lightbox.classList.add("open", "fit"); // whole picture straight away
   lightbox.setAttribute("aria-hidden", "false");
-  backBtn.focus({ preventScroll: true });
+  lightbox.focus({ preventScroll: true });
 }
 
 function closeLightbox() {
